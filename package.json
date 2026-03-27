@@ -1,0 +1,17 @@
+{
+  "name": "car-dealer-website",
+  "version": "1.0.0",
+  "description": "Car Dealer Website - Vercel Serverless",
+  "private": true,
+  "scripts": {
+    "dev": "vercel dev",
+    "start": "vercel start"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "serverless-mysql": "^1.5.4"
+  },
+  "devDependencies": {
+    "vercel": "^33.0.0"
+  }
+}

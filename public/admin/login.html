@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="pageTitle">Admin Login - TopCar Dealer HK</title>
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-box">
+            <h2 id="loginTitle">Admin Login</h2>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" name="username" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" name="password" required>
+                </div>
+                <button type="submit" class="btn" style="width: 100%;">Login</button>
+            </form>
+            <p style="margin-top: 1rem; text-align: center; color: #666; font-size: 0.9rem;">
+                Default: admin / admin123
+            </p>
+        </div>
+    </div>
+
+    <script>
+        async function loadCompanyName() {
+            try {
+                const response = await fetch('/api/contact');
+                const contact = await response.json();
+                const companyName = contact.company_name || 'TopCar Dealer HK';
+                
+                document.getElementById('pageTitle').textContent = `Admin Login - ${companyName}`;
+                document.getElementById('loginTitle').textContent = `${companyName} - Admin Login`;
+            } catch (error) {
+                console.error('Error loading company name');
+            }
+        }
+        loadCompanyName();
+        
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData);
+            
+            try {
+                const response = await fetch('/api/admin/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                
+                if (response.ok) {
+                    window.location.href = '/admin/dashboard';
+                } else {
+                    const result = await response.json();
+                    alert(result.error || 'Login failed');
+                }
+            } catch (error) {
+                alert('Login error. Please try again.');
+            }
+        });
+    </script>
+</body>
+</html>

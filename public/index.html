@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="pageTitle">TopCar Dealer HK - Premium Cars in Hong Kong</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <nav>
+                <a href="/" class="logo" id="siteLogo">TopCar Dealer HK</a>
+                <ul class="nav-links">
+                    <li><a href="/">Home</a></li>
+                    <li><a href="/inventory">Inventory</a></li>
+                    <li><a href="/#contact">Contact</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="container">
+            <h1>Find Your Dream Car</h1>
+            <p>Premium pre-owned and new vehicles from trusted dealers in Hong Kong</p>
+            <a href="/inventory" class="btn">Browse Inventory</a>
+        </div>
+    </section>
+
+    <section class="section featured-cars">
+        <div class="container">
+            <h2 class="section-title">Featured Vehicles</h2>
+            <div class="car-grid" id="featuredCars">
+            </div>
+        </div>
+    </section>
+
+    <section class="section contact-section" id="contact">
+        <div class="container">
+            <h2 class="section-title">Contact Us</h2>
+            <div class="contact-grid" id="contactInfo">
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 <span id="footerCompany">TopCar Dealer HK</span>. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        const API_BASE = '/api';
+        
+        async function loadFeaturedCars() {
+            try {
+                const response = await fetch(`${API_BASE}/cars`);
+                const cars = await response.json();
+                const featuredCars = cars.slice(0, 6);
+                
+                const container = document.getElementById('featuredCars');
+                container.innerHTML = featuredCars.map(car => `
+                    <div class="car-card">
+                        <img src="${car.image_url || 'https://via.placeholder.com/400x300?text=No+Image'}" alt="${car.make} ${car.model}">
+                        <div class="car-info">
+                            <h3>${car.year} ${car.make} ${car.model}</h3>
+                            <div class="price">HK$ ${Number(car.price_hkd).toLocaleString()}</div>
+                            <div class="car-specs">
+                                <span class="spec-tag">${car.mileage.toLocaleString()} km</span>
+                                <span class="spec-tag">${car.transmission}</span>
+                                <span class="spec-tag">${car.fuel_type}</span>
+                            </div>
+                            <a href="/car-details?id=${car.id}" class="btn">View Details</a>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (error) {
+                console.error('Error loading cars:', error);
+            }
+        }
+
+        async function loadContactInfo() {
+            try {
+                const response = await fetch(`${API_BASE}/contact`);
+                const contact = await response.json();
+                
+                const companyName = contact.company_name || 'TopCar Dealer HK';
+                
+                document.getElementById('siteLogo').textContent = companyName;
+                document.getElementById('pageTitle').textContent = `${companyName} - Premium Cars in Hong Kong`;
+                document.getElementById('footerCompany').textContent = companyName;
+                
+                document.getElementById('contactInfo').innerHTML = `
+                    <div class="contact-item">
+                        <h4>Address</h4>
+                        <p>${contact.address || '123 Auto Street, Mong Kok, Kowloon, Hong Kong'}</p>
+                    </div>
+                    <div class="contact-item">
+                        <h4>Phone</h4>
+                        <p>${contact.phone || '+852 2345 6789'}</p>
+                    </div>
+                    <div class="contact-item">
+                        <h4>Email</h4>
+                        <p>${contact.email || 'info@topcardealer.hk'}</p>
+                    </div>
+                    <div class="contact-item">
+                        <h4>Hours</h4>
+                        <p>${contact.operating_hours || 'Mon-Sat: 9AM-7PM, Sun: 10AM-5PM'}</p>
+                    </div>
+                `;
+            } catch (error) {
+                console.error('Error loading contact:', error);
+            }
+        }
+
+        loadFeaturedCars();
+        loadContactInfo();
+    </script>
+</body>
+</html>

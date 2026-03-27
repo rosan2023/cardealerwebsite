@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="pageTitle">Inventory - TopCar Dealer HK</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <nav>
+                <a href="/" class="logo" id="siteLogo">TopCar Dealer HK</a>
+                <ul class="nav-links">
+                    <li><a href="/">Home</a></li>
+                    <li><a href="/inventory">Inventory</a></li>
+                    <li><a href="/#contact">Contact</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <section class="section">
+        <div class="container">
+            <h2 class="section-title">Our Inventory</h2>
+            
+            <div class="filters">
+                <div class="filter-row">
+                    <div class="filter-group">
+                        <label>Make</label>
+                        <select id="filterMake">
+                            <option value="">All Makes</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Year</label>
+                        <select id="filterYear">
+                            <option value="">All Years</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Max Price (HKD)</label>
+                        <select id="filterPrice">
+                            <option value="">Any Price</option>
+                            <option value="500000">Under HK$500,000</option>
+                            <option value="1000000">Under HK$1,000,000</option>
+                            <option value="2000000">Under HK$2,000,000</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Fuel Type</label>
+                        <select id="filterFuel">
+                            <option value="">All Types</option>
+                            <option value="Petrol">Petrol</option>
+                            <option value="Electric">Electric</option>
+                            <option value="Hybrid">Hybrid</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="car-grid" id="carGrid">
+                <p>Loading vehicles...</p>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 <span id="footerCompany">TopCar Dealer HK</span>. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        async function loadCompanyName() {
+            try {
+                const response = await fetch('/api/contact');
+                const contact = await response.json();
+                const companyName = contact.company_name || 'TopCar Dealer HK';
+                
+                document.getElementById('siteLogo').textContent = companyName;
+                document.getElementById('pageTitle').textContent = `Inventory - ${companyName}`;
+                document.getElementById('footerCompany').textContent = companyName;
+            } catch (error) {
+                console.error('Error loading company name');
+            }
+        }
+        loadCompanyName();
+    </script>
+    <script src="js/inventory.js"></script>
+</body>
+</html>

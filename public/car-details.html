@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="pageTitle">Car Details - TopCar Dealer HK</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <nav>
+                <a href="/" class="logo" id="siteLogo">TopCar Dealer HK</a>
+                <ul class="nav-links">
+                    <li><a href="/">Home</a></li>
+                    <li><a href="/inventory">Inventory</a></li>
+                    <li><a href="/#contact">Contact</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <section class="section">
+        <div class="container">
+            <a href="/inventory" class="btn btn-secondary" style="margin-bottom: 1rem;">&larr; Back to Inventory</a>
+            
+            <div class="car-details" id="carDetails">
+                <p>Loading vehicle details...</p>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 <span id="footerCompany">TopCar Dealer HK</span>. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        async function loadCompanyName() {
+            try {
+                const response = await fetch('/api/contact');
+                const contact = await response.json();
+                const companyName = contact.company_name || 'TopCar Dealer HK';
+                
+                document.getElementById('siteLogo').textContent = companyName;
+                document.getElementById('pageTitle').textContent = `Car Details - ${companyName}`;
+                document.getElementById('footerCompany').textContent = companyName;
+            } catch (error) {
+                console.error('Error loading company name');
+            }
+        }
+        loadCompanyName();
+    </script>
+    <script src="js/details.js"></script>
+</body>
+</html>

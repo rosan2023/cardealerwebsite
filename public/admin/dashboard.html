@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="pageTitle">Dashboard - Admin Panel</title>
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <nav>
+                <a href="/" class="logo" id="siteLogo">TopCar Dealer HK - Admin</a>
+                <ul class="nav-links">
+                    <li><a href="/admin/dashboard">Dashboard</a></li>
+                    <li><a href="/admin/inventory">Inventory</a></li>
+                    <li><a href="/admin/messages">Messages</a></li>
+                    <li><a href="/admin/contact">Contact</a></li>
+                    <li><a href="#" id="logoutBtn">Logout</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <div class="admin-content">
+        <div class="admin-header">
+            <h2>Dashboard</h2>
+            <span id="adminName"></span>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h4>Total Cars</h4>
+                <div class="value" id="totalCars">-</div>
+            </div>
+            <div class="stat-card">
+                <h4>Available Cars</h4>
+                <div class="value" id="availableCars">-</div>
+            </div>
+            <div class="stat-card">
+                <h4>Unread Messages</h4>
+                <div class="value" id="unreadMessages">-</div>
+            </div>
+        </div>
+
+        <div class="table-container" style="margin-top: 2rem;">
+            <h3>Quick Actions</h3>
+            <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                <a href="/admin/inventory" class="btn">Manage Inventory</a>
+                <a href="/admin/messages" class="btn">View Messages</a>
+                <a href="/admin/contact" class="btn">Edit Contact Info</a>
+                <a href="/admin/password" class="btn btn-secondary">Change Password</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/admin.js"></script>
+    <script>
+        async function loadCompanyName() {
+            try {
+                const response = await fetch('/api/contact');
+                const contact = await response.json();
+                const companyName = contact.company_name || 'TopCar Dealer HK';
+                
+                document.getElementById('siteLogo').textContent = `${companyName} - Admin`;
+                document.getElementById('pageTitle').textContent = `Dashboard - ${companyName} Admin`;
+            } catch (error) {
+                console.error('Error loading company name');
+            }
+        }
+        
+        checkAuth();
+        loadStats();
+        loadCompanyName();
+        
+        document.getElementById('logoutBtn').addEventListener('click', async (e) => {
+            e.preventDefault();
+            await fetch('/api/admin/logout', { method: 'POST' });
+            window.location.href = '/admin/login';
+        });
+    </script>
+</body>
+</html>

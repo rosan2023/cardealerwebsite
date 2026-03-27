@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="pageTitle">Contact Info - Admin Panel</title>
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <nav>
+                <a href="/" class="logo" id="siteLogo">TopCar Dealer HK - Admin</a>
+                <ul class="nav-links">
+                    <li><a href="/admin/dashboard">Dashboard</a></li>
+                    <li><a href="/admin/inventory">Inventory</a></li>
+                    <li><a href="/admin/messages">Messages</a></li>
+                    <li><a href="/admin/contact">Contact</a></li>
+                    <li><a href="#" id="logoutBtn">Logout</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <div class="admin-content">
+        <div class="admin-header">
+            <h2>Contact Information</h2>
+        </div>
+
+        <div class="table-container" style="max-width: 600px;">
+            <form id="contactForm">
+                <div class="form-group">
+                    <label>Company Name</label>
+                    <input type="text" id="company_name" placeholder="TopCar Dealer HK">
+                </div>
+                <div class="form-group">
+                    <label>Address</label>
+                    <textarea id="address" rows="3" placeholder="123 Auto Street, Mong Kok, Kowloon, Hong Kong"></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Phone</label>
+                        <input type="text" id="phone" placeholder="+852 2345 6789">
+                    </div>
+                    <div class="form-group">
+                        <label>WhatsApp</label>
+                        <input type="text" id="whatsapp" placeholder="+852 9123 4567">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="email" placeholder="info@topcardealer.hk">
+                </div>
+                <div class="form-group">
+                    <label>Operating Hours</label>
+                    <textarea id="operating_hours" rows="2" placeholder="Mon-Sat: 9:00 AM - 7:00 PM"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Google Maps Embed Code</label>
+                    <textarea id="map_embed" rows="3" placeholder="<iframe src='...'></iframe>"></textarea>
+                </div>
+                <button type="submit" class="btn btn-gold" style="width: 100%;">Save Changes</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="/js/admin.js"></script>
+    <script>
+        checkAuth();
+        loadContactInfo();
+        
+        async function loadCompanyName() {
+            try {
+                const response = await fetch('/api/contact');
+                const contact = await response.json();
+                const companyName = contact.company_name || 'TopCar Dealer HK';
+                document.getElementById('siteLogo').textContent = `${companyName} - Admin`;
+                document.getElementById('pageTitle').textContent = `Contact Info - ${companyName}`;
+            } catch (error) {
+                console.error('Error loading company name');
+            }
+        }
+        loadCompanyName();
+        
+        document.getElementById('logoutBtn').addEventListener('click', async (e) => {
+            e.preventDefault();
+            await fetch('/api/admin/logout', { method: 'POST' });
+            window.location.href = '/admin/login';
+        });
+        
+        async function loadContactInfo() {
+            try {
+                const response = await fetch('/api/contact');
+                const contact = await response.json();
+                
+                document.getElementById('company_name').value = contact.company_name || '';
+                document.getElementById('address').value = contact.address || '';
+                document.getElementById('phone').value = contact.phone || '';
+                document.getElementById('email').value = contact.email || '';
+                document.getElementById('whatsapp').value = contact.whatsapp || '';
+                document.getElementById('operating_hours').value = contact.operating_hours || '';
+                document.getElementById('map_embed').value = contact.map_embed || '';
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+        
+        document.getElementById('contactForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const data = {
+                company_name: document.getElementById('company_name').value,
+                address: document.getElementById('address').value,
+                phone: document.getElementById('phone').value,
+                email: document.getElementById('email').value,
+                whatsapp: document.getElementById('whatsapp').value,
+                operating_hours: document.getElementById('operating_hours').value,
+                map_embed: document.getElementById('map_embed').value
+            };
+            
+            try {
+                const response = await fetch('/api/contact', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                
+                if (response.ok) {
+                    alert('Contact information updated successfully!');
+                }
+            } catch (error) {
+                alert('Error updating contact info');
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="pageTitle">Manage Inventory - Admin Panel</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <style>
+        .images-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .image-item {
+            position: relative;
+            width: 100px;
+            height: 70px;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        .image-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .image-item .remove-img {
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            background: #e94560;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            font-size: 12px;
+            line-height: 20px;
+        }
+        .image-item .primary-badge {
+            position: absolute;
+            bottom: 2px;
+            left: 2px;
+            background: #2e7d32;
+            color: white;
+            padding: 2px 6px;
+            font-size: 10px;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <nav>
+                <a href="/" class="logo" id="siteLogo">TopCar Dealer HK - Admin</a>
+                <ul class="nav-links">
+                    <li><a href="/admin/dashboard">Dashboard</a></li>
+                    <li><a href="/admin/inventory">Inventory</a></li>
+                    <li><a href="/admin/messages">Messages</a></li>
+                    <li><a href="/admin/contact">Contact</a></li>
+                    <li><a href="#" id="logoutBtn">Logout</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <div class="admin-content">
+        <div class="admin-header">
+            <h2>Inventory Management</h2>
+            <button class="btn btn-gold" onclick="openModal()">+ Add New Car</button>
+        </div>
+
+        <div class="table-container">
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 130px;">Image</th>
+                            <th>Vehicle</th>
+                            <th style="width: 150px;">Price (HKD)</th>
+                            <th style="width: 120px;">Mileage</th>
+                            <th style="width: 100px;">Status</th>
+                            <th style="width: 150px;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="inventoryTable">
+                        <tr><td colspan="6">Loading...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="carModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Add New Car</h3>
+                <button class="close-modal" onclick="closeModal()">&times;</button>
+            </div>
+            <form id="carForm">
+                <input type="hidden" id="carId">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Make *</label>
+                        <input type="text" id="make" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Model *</label>
+                        <input type="text" id="model" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Year *</label>
+                        <input type="number" id="year" min="1990" max="2026" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Price (HKD) *</label>
+                        <input type="number" id="price_hkd" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Mileage (km) *</label>
+                        <input type="number" id="mileage" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Color *</label>
+                        <input type="text" id="color" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Fuel Type *</label>
+                        <select id="fuel_type" required>
+                            <option value="Petrol">Petrol</option>
+                            <option value="Electric">Electric</option>
+                            <option value="Hybrid">Hybrid</option>
+                            <option value="Diesel">Diesel</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Transmission *</label>
+                        <select id="transmission" required>
+                            <option value="Automatic">Automatic</option>
+                            <option value="Manual">Manual</option>
+                            <option value="PDK">PDK</option>
+                            <option value="DCT">DCT</option>
+                            <option value="Single-Speed">Single-Speed</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Engine</label>
+                        <input type="text" id="engine" placeholder="e.g., 3.0L Twin-Turbo">
+                    </div>
+                    <div class="form-group">
+                        <label>Horsepower (HP)</label>
+                        <input type="number" id="horsepower">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="description" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Features (comma-separated)</label>
+                    <input type="text" id="featuresInput" placeholder="Sunroof, Leather Seats, Navigation">
+                </div>
+                <div class="form-group">
+                    <label>Images</label>
+                    <div class="images-list" id="imagesPreview"></div>
+                    <div style="display: flex; gap: 10px; margin-top: 10px;">
+                        <input type="url" id="newImageUrl" placeholder="Image URL (https://...)" style="flex: 1;">
+                        <button type="button" class="btn btn-secondary" onclick="addImageInput()">Add</button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Status</label>
+                    <select id="status">
+                        <option value="available">Available</option>
+                        <option value="reserved">Reserved</option>
+                        <option value="sold">Sold</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn" style="width: 100%;">Save Car</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="/js/admin.js"></script>
+    <script>
+        let carImages = [];
+        checkAuth();
+        loadInventory();
+        
+        async function loadCompanyName() {
+            try {
+                const response = await fetch('/api/contact');
+                const contact = await response.json();
+                const companyName = contact.company_name || 'TopCar Dealer HK';
+                document.getElementById('siteLogo').textContent = `${companyName} - Admin`;
+                document.getElementById('pageTitle').textContent = `Manage Inventory - ${companyName}`;
+            } catch (error) {
+                console.error('Error loading company name');
+            }
+        }
+        loadCompanyName();
+        
+        document.getElementById('logoutBtn').addEventListener('click', async (e) => {
+            e.preventDefault();
+            await fetch('/api/admin/logout', { method: 'POST' });
+            window.location.href = '/admin/login';
+        });
+        
+        function addImageInput() {
+            const url = document.getElementById('newImageUrl').value.trim();
+            if (url && !carImages.some(img => img.url === url)) {
+                carImages.push({ url, is_primary: carImages.length === 0 });
+                document.getElementById('newImageUrl').value = '';
+                renderImagesPreview();
+            }
+        }
+        
+        function removeImage(index) {
+            const wasPrimary = carImages[index].is_primary;
+            carImages.splice(index, 1);
+            if (wasPrimary && carImages.length > 0) {
+                carImages[0].is_primary = true;
+            }
+            renderImagesPreview();
+        }
+        
+        function setPrimary(index) {
+            carImages.forEach((img, i) => img.is_primary = i === index);
+            renderImagesPreview();
+        }
+        
+        function renderImagesPreview() {
+            const container = document.getElementById('imagesPreview');
+            container.innerHTML = carImages.map((img, index) => `
+                <div class="image-item">
+                    <img src="${img.url}" onerror="this.src='https://via.placeholder.com/100x70?text=Error'">
+                    ${img.is_primary ? '<span class="primary-badge">Primary</span>' : ''}
+                    <button type="button" class="remove-img" onclick="removeImage(${index})">&times;</button>
+                    ${!img.is_primary ? `<button type="button" onclick="setPrimary(${index})" style="position:absolute;bottom:2px;right:2px;background:#666;color:white;border:none;border-radius:3px;padding:2px 6px;font-size:10px;cursor:pointer;">Set Primary</button>` : ''}
+                </div>
+            `).join('');
+        }
+        
+        document.getElementById('carForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const featuresText = document.getElementById('featuresInput').value;
+            const features = featuresText.split(',').map(f => f.trim()).filter(f => f);
+            
+            const carData = {
+                make: document.getElementById('make').value,
+                model: document.getElementById('model').value,
+                year: parseInt(document.getElementById('year').value),
+                price_hkd: parseFloat(document.getElementById('price_hkd').value),
+                mileage: parseInt(document.getElementById('mileage').value),
+                color: document.getElementById('color').value,
+                fuel_type: document.getElementById('fuel_type').value,
+                transmission: document.getElementById('transmission').value,
+                engine: document.getElementById('engine').value,
+                horsepower: parseInt(document.getElementById('horsepower').value) || null,
+                description: document.getElementById('description').value,
+                features: features,
+                images: carImages,
+                status: document.getElementById('status').value
+            };
+            
+            const carId = document.getElementById('carId').value;
+            const method = carId ? 'PUT' : 'POST';
+            const url = carId ? `/api/cars/${carId}` : '/api/cars';
+            
+            try {
+                const response = await fetch(url, {
+                    method: method,
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(carData)
+                });
+                
+                if (response.ok) {
+                    closeModal();
+                    loadInventory();
+                    alert(carId ? 'Car updated successfully!' : 'Car added successfully!');
+                }
+            } catch (error) {
+                alert('Error saving car');
+            }
+        });
+    </script>
+</body>
+</html>
